@@ -1,6 +1,6 @@
 ---
 title: Spending limits
-description: Calculate the two devnet budgets and tell a reserved payment from one the provider has applied.
+description: Check Devnet rates for calls and transcription and track payments as the provider applies them.
 ---
 
 ## Calculate a cap
@@ -9,18 +9,21 @@ The Python plugin uses integer lamports. One SOL equals 1,000,000,000
 lamports. These are the built-in devnet terms for plugin version 0.2.0.
 Check your provider’s trusted settings before authorizing a session.
 
-| Service | Example setting | Default charge |
+The [Quickstart agents](/docs/quickstart#run-the-voice-agents) calculate
+the amounts for a call of up to one hour automatically. Each service
+bills as you use it. Hang up to stop both services.
+
+| Service | Maximum per Quickstart call | Default charge |
 | --- | --- | --- |
-| Voice | `OSN_MAX_LAMPORTS` | 1,000 on answer plus 1,000,000 per 55-second installment |
-| STT | `OSN_STT_MAX_LAMPORTS` | 100,000 per started minute of connected transcription |
+| Voice | 66,001,000 lamports | 1,000 on answer plus 1,000,000 per 55-second installment |
+| STT (second agent only) | 6,000,000 lamports | 100,000 per started minute of connected transcription |
 
 An unanswered call costs zero. The first voice invoice combines the answer
 fee and the first installment. Later invoices charge only the installment.
 STT starts its own clock with the first eligible stream. It bills connected
 silence and can produce text while the first payment is still pending.
 
-For a 30-second conversation, the voice limit is **1,001,000** and the STT
-limit is **100,000**. If both services run for 60 seconds, allow two voice
+If both services run for 60 seconds, allow two voice
 installments and one STT minute. At 61 seconds, allow a second STT payment too.
 
 ## OSNDEMO call rates
@@ -59,8 +62,8 @@ def limits(voice_seconds, stt_seconds):
     )
 
 
-assert limits(0, 30) == (0, 100_000)
-assert limits(30, 30) == (1_001_000, 100_000)
+assert limits(3600, 0) == (66_001_000, 0)
+assert limits(3600, 3600) == (66_001_000, 6_000_000)
 assert limits(61, 61) == (2_001_000, 200_000)
 ```
 
