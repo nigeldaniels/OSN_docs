@@ -30,36 +30,35 @@ export default function DocsLayout({
       {/* Footer */}
       <footer className="border-t border-border py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-center">
             <p className="text-sm text-muted-foreground">
               {siteConfig.footer.copyright}
             </p>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-2">
               {siteConfig.footer.links.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {link.label}
                 </a>
               ))}
-              <span className="text-muted-foreground/50">|</span>
-              <span className="text-xs text-muted-foreground/70">For AI:</span>
-              <a
-                href="/llms.txt"
-                className="text-xs text-muted-foreground hover:text-foreground transition-colors font-mono"
-              >
-                llms.txt
-              </a>
-              <a
-                href="/llms-full.txt"
-                className="text-xs text-muted-foreground hover:text-foreground transition-colors font-mono"
-              >
-                llms-full.txt
-              </a>
+              <span aria-hidden="true" className="hidden sm:inline text-muted-foreground/50">|</span>
+              <div className="flex w-full sm:w-auto justify-center items-center gap-4">
+                <a
+                  href="/llms.txt"
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors font-mono"
+                >
+                  llms.txt
+                </a>
+                <a
+                  href="/llms-full.txt"
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors font-mono"
+                >
+                  llms-full.txt
+                </a>
+              </div>
             </div>
           </div>
         </div>

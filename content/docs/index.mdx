@@ -1,91 +1,28 @@
 ---
-title: Welcome to Unmint
-description: A free, open-source Mintlify-style documentation system
+title: Introduction
+description: OpenSettleNet is a network where developers and service providers can buy and sell phone minutes, real-time speech-to-text (STT), and text-to-speech (TTS).
 ---
 
-Welcome to **Unmint** — a beautiful, customizable documentation system built with [Next.js](https://nextjs.org), [Fumadocs](https://fumadocs.vercel.app), and more (see [Built With](#built-with) below).
+**Buyers** choose the services their app needs. **Sellers** supply them.
+Phone carriers sell call time, and speech providers run models that
+transcribe audio or read text aloud.
 
 <CardGroup cols={2}>
-  <Card title="Quick Start" icon="rocket" href="/docs/quickstart">
-    Get up and running with Unmint in under 5 minutes.
+  <Card title="Make calls with your agent" icon="plug" href="/docs/quickstart">
+    Use our Pipecat community plugin to add outbound calls to your existing agent.
   </Card>
-  <Card title="Components" icon="code" href="/docs/components">
-    Explore all the MDX components available out of the box.
-  </Card>
-  <Card title="Theming" icon="gear" href="/docs/theming">
-    Customize colors, fonts, and branding to match your project.
-  </Card>
-  <Card title="Deployment" icon="rocket" href="/docs/deployment">
-    Deploy your docs to Vercel, Netlify, or any static host.
+  <Card title="For providers looking to sell minutes" icon="rocket">
+    Coming soon.
   </Card>
 </CardGroup>
 
-## What is Unmint?
+## How the services work together
 
-Unmint is a **free and open-source** alternative to paid documentation platforms like Mintlify. It provides:
+Imagine a delivery app calling a customer to arrange a drop-off.
 
-- **Beautiful out-of-the-box styling** that looks professional without customization
-- **Full MDX support** with pre-built components (cards, callouts, tabs, steps, etc.)
-- **Built-in search** powered by Fumadocs
-- **Dynamic OG images** generated automatically for social sharing
-- **Dark mode** with seamless theme switching
-- **Easy customization** through a simple theme configuration file
-
-<Tip>
-Unmint is designed to be forked and customized. All the code is yours to modify.
-</Tip>
-
-## Why Unmint?
-
-| Feature | Unmint | Typical SaaS |
-|---------|--------|--------------|
-| Cost | Free | $50-500/mo |
-| Customization | Full control | Limited |
-| Data ownership | 100% yours | Hosted |
-| Self-hosted | Yes | No |
-| Open source | Yes | No |
-
-## Getting Started
-
-```bash
-# Clone the repository
-git clone https://github.com/gregce/unmint.git my-docs
-
-# Install dependencies
-cd my-docs
-npm install
-
-# Start development server
-npm run dev
-```
-
-Then open [http://localhost:3000](http://localhost:3000) to see your docs.
-
-## Built With
-
-Unmint is built on top of excellent open-source projects:
-
-<CardGroup cols={2}>
-  <Card title="Fumadocs" href="https://fumadocs.vercel.app">
-    The documentation framework powering search, MDX processing, and content management.
-  </Card>
-  <Card title="Next.js" href="https://nextjs.org">
-    The React framework for production-grade web applications.
-  </Card>
-  <Card title="Tailwind CSS" href="https://tailwindcss.com">
-    A utility-first CSS framework for rapid UI development.
-  </Card>
-  <Card title="Shiki" href="https://shiki.style">
-    Beautiful syntax highlighting powered by the same engine as VS Code.
-  </Card>
-  <Card title="next-themes" href="https://github.com/pacocoursey/next-themes">
-    Perfect dark mode with zero flash and system preference detection.
-  </Card>
-  <Card title="React" href="https://react.dev">
-    The library for building user interfaces.
-  </Card>
-</CardGroup>
-
-<Note>
-Unmint is fully open source under the MIT license. Feel free to use it for personal or commercial projects.
-</Note>
+1. **Phone minutes** connect the app to the customer’s phone and carry
+   audio in both directions.
+2. **Speech-to-text (STT)** turns the customer’s voice into text as they
+   speak. The app receives “Can you come after three?”
+3. **Text-to-speech (TTS)** turns the app’s written reply into audio.
+   The customer hears “Yes, we can deliver between three and five.”

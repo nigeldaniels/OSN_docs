@@ -9,6 +9,12 @@ describe('theme-config', () => {
       expect(siteConfig.url).toBeDefined()
     })
 
+    it('builds the Open Graph image URL on the documentation host', () => {
+      const imageUrl = new URL(`${siteConfig.url}/api/og`)
+      expect(imageUrl.hostname).toBe('opensettlenet.svog.net')
+      expect(imageUrl.pathname).toBe('/api/og')
+    })
+
     it('should have logo configuration', () => {
       expect(siteConfig.logo).toBeDefined()
       expect(siteConfig.logo.src).toBeDefined()

@@ -1,7 +1,7 @@
 {
   "name": "svog",
   "version": "0.1.0",
-  "description": "Documentation for SVOG opensettlnet ",
+  "description": "Documentation for SVOG OpenSettleNet",
   "private": true,
   "scripts": {
     "dev": "next dev",

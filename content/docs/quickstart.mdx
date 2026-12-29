@@ -1,110 +1,99 @@
 ---
-title: Quick Start
-description: Get your documentation site up and running in under 5 minutes
+title: Quickstart
+description: This guide walks you through using the pipecat-opensettlenet plugin to make inexpensive calls on OpenSettleNet. Calls can cost much less than they do with Twilio or Telnyx.
 ---
 
-This guide will help you set up Unmint and create your first documentation page.
+## Clone the repository
 
-## Prerequisites
+Start by cloning the [Pipecat OpenSettleNet repo](https://github.com/OpenSettleNet/pipecat-opensettlenet).
 
-Before you begin, make sure you have:
-
-- **Node.js 18+** installed
-- **npm** or **pnpm** package manager
-- A code editor (VS Code recommended)
-
-## Installation
-
-<Steps>
-  <Step title="Clone the repository">
-    Start by cloning the Unmint template:
-
-    ```bash
-    git clone https://github.com/gregce/unmint.git my-docs
-    cd my-docs
-    ```
-  </Step>
-
-  <Step title="Install dependencies">
-    Install the required npm packages:
-
-    ```bash
-    npm install
-    ```
-  </Step>
-
-  <Step title="Start the development server">
-    Launch the local development server:
-
-    ```bash
-    npm run dev
-    ```
-
-    Open [http://localhost:3000](http://localhost:3000) in your browser.
-  </Step>
-
-  <Step title="Create your first page">
-    Add a new MDX file in `content/docs/`:
-
-    ```mdx
-    ---
-    title: My First Page
-    description: A description of my page
-    ---
-
-    # Hello World
-
-    This is my first documentation page!
-    ```
-  </Step>
-</Steps>
-
-## Project Structure
-
-Here's an overview of the key directories:
-
-```
-my-docs/
-├── app/                    # Next.js app directory
-│   ├── docs/              # Documentation routes
-│   └── components/        # UI components
-├── content/
-│   └── docs/              # Your MDX documentation files
-│       ├── index.mdx      # Homepage
-│       └── meta.json      # Navigation structure
-├── lib/
-│   └── theme-config.ts    # Customize your theme here
-└── public/                # Static assets
+```bash
+git clone https://github.com/OpenSettleNet/pipecat-opensettlenet.git
+cd pipecat-opensettlenet
 ```
 
-## Adding Navigation
+## Install the plugin
 
-Edit `content/docs/meta.json` to configure your sidebar navigation:
+From the `pipecat-opensettlenet` directory, run this command with
+[uv](https://docs.astral.sh/uv/) to install the plugin and its speech-to-text dependencies.
 
-```json
-{
-  "title": "Documentation",
-  "pages": [
-    "index",
-    "quickstart",
-    "---Getting Started---",
-    "installation",
-    "configuration"
-  ]
-}
+```bash
+uv sync --locked --extra stt
 ```
 
-<Info>
-Use `"---Section Name---"` to create section separators in your sidebar.
-</Info>
+## Verify the installation
 
-## Next Steps
+Run both examples with `--help` to check your setup without placing a call.
 
-<CardGroup cols={2}>
-  <Card title="Learn Components" icon="code" href="/docs/components">
-    Explore all available MDX components
-  </Card>
-  <Card title="Customize Theme" icon="gear" href="/docs/theming">
-    Match your brand colors and styling
-  </Card>
-</CardGroup>
+```bash
+uv run --locked --extra stt python examples/agent.py --help
+uv run --locked --extra stt python examples/conversational_agent_stt.py --help
+```
+
+## Try OpenSettleNet for free
+
+For a limited time, you can use **OSNDEMO tokens** to make
+[eligible calls](/docs/billing#osndemo-call-rates) for free on OpenSettleNet.
+The Pipecat example uses the free Devnet SOL that comes with your tokens.
+
+## Set up a Devnet wallet
+
+From the `pipecat-opensettlenet` directory, run the wallet helper.
+
+```bash
+uv run tools/create_wallet.py
+```
+
+The helper creates a test wallet on your computer and prints its **public
+address** and a **faucet link**. Run it again to see the same address.
+The examples find the wallet and payment journal automatically.
+
+Keep the wallet file private and back it up securely. It contains your
+private key. Use this wallet only for testing.
+
+## Get free OSNDEMO credits
+
+1. Open the link printed by the [wallet helper](#set-up-a-devnet-wallet)
+   and check that **Public wallet address** matches your terminal.
+   You can also paste just the public address into the
+   [OpenSettleNet faucet](https://faucet.svog.net/).
+2. Complete verification if prompted, then select **Claim 10 OSNDEMO**.
+3. Wait for **Grant confirmed**. Select **View transaction** to verify the
+   transfer on Devnet. If your wallet shows only a token address, compare
+   it with **Demo mint** at the bottom of the faucet page.
+
+You can claim once every seven days per wallet. The faucet also limits
+claims to one per IP address and five total per UTC day. If you hit a
+daily limit, try again after midnight UTC.
+
+## Check your balance for a free Pipecat call
+
+The [30-second test call](/docs/voice#make-a-test-call) needs **0.001001
+Devnet SOL** plus transaction fees. It leaves your OSNDEMO balance unchanged.
+
+You can check the grant with **View transaction** on the faucet page.
+For an optional balance check in your terminal,
+[install the Solana CLI tools for macOS or Linux](/docs/solana-cli)
+and replace `PUBLIC_ADDRESS` with the address the helper printed.
+
+```bash
+solana balance PUBLIC_ADDRESS --url devnet
+```
+
+If you need more SOL or the OpenSettleNet faucet has reached its daily
+limit, choose **Devnet** at the [Solana faucet](https://faucet.solana.com/)
+and use the same public address. This faucet supplies only Devnet SOL.
+You don’t need to buy SOL.
+
+## Choose a live test
+
+<Warning title="Devnet can still ring a real phone">
+  Only call a number you have permission to use. Obtain consent before
+  streaming anyone’s audio or sending their words to another provider.
+</Warning>
+
+- [Place a free test call](/docs/voice#make-a-test-call) to check audio without an AI provider.
+- [Transcribe audio](/docs/speech-to-text) without dialing.
+- [Build a phone agent](/docs/phone-agent) if you also have an OpenAI API key.
+
+Review the [devnet rates and limits](/docs/billing) before you start.

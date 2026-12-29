@@ -1,0 +1,50 @@
+---
+title: Install the Solana CLI tools
+description: Install the optional Solana command-line tools on macOS or Linux to check your Devnet balance.
+---
+
+The [Quickstart wallet helper](/docs/quickstart#set-up-a-devnet-wallet)
+works without the Solana CLI. To check your balance from a terminal,
+choose one installation method below. If you already have the tools,
+[check both versions](#check-both-versions).
+
+## macOS with Homebrew
+
+Open Terminal and run this command to download and install the
+[Solana package](https://formulae.brew.sh/formula/solana) with [Homebrew](https://brew.sh/).
+
+```bash
+brew install solana
+```
+
+Once Homebrew finishes, [check both versions](#check-both-versions).
+
+## Linux or macOS without Homebrew
+
+Open a terminal and use `curl` to download and run the
+[official Solana CLI installer](https://docs.anza.xyz/cli/install)
+for the stable release.
+
+```bash
+sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+```
+
+To use the tools in this terminal, run the `export PATH` command the
+installer prints. For the default installation, use this command.
+
+```bash
+export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
+```
+
+## Check both versions
+
+```bash
+solana --version
+solana-keygen --version
+```
+
+Each command should print a version number. If you see `command not found`,
+reopen your terminal and run the checks again.
+
+Once both tools work, return to the Quickstart to
+[check your Devnet balance](/docs/quickstart#check-your-balance-for-a-free-pipecat-call).

@@ -1,0 +1,106 @@
+---
+title: Protocol v1
+description: Trace voice admission, LiveKit billing packets and the independent speech-to-text RPCs.
+---
+
+The Python plugin handles these exchanges. Use this guide to follow an
+integration trace or map the same operations to a different client.
+
+## Service endpoints
+
+| Purpose | Default devnet endpoint |
+| --- | --- |
+| Voice authorization | `POST https://api.sip.svog.net/v1/token` |
+| Voice media and controls | `wss://rtc.sip.svog.net` |
+| Speech and STT billing | `api.sip.svog.net:443` with TLS and HTTP/2 |
+
+Start with a trusted provider configuration for the origin, recipient,
+network, rates and RPC. Keep certificate verification enabled. Never take
+a new payee or price from an invoice. Use a different session ID for each
+service, even with one wallet.
+
+## Authorize a call
+
+Send one `X-OSN-Authorization` header with an empty JSON object and no query
+parameters. The signed payload contains the destination. The carrier
+selects the SIP host and room permissions.
+
+```http
+POST /v1/token HTTP/1.1
+Host: api.sip.svog.net
+Content-Type: application/json
+X-OSN-Authorization: <payload>.<signature>
+
+{}
+```
+
+The payload includes `version`, `session_id`, `destination`, `payer`,
+`recipient`, `gateway_origin`, `domain`, `currency`, `network`,
+`initial_units`, `amount_units`, `interval`, `max_units`, `nonce`,
+`issued_at` and `expires_at`. Use version `1`, currency `sol` and network
+`devnet`. Encode lamport amounts as positive decimal strings. Generate
+independent random 16-byte IDs and nonces as 32 lowercase hex characters.
+
+Serialize compact, key-sorted UTF-8 JSON. Sign the prefix
+`OpenSettleNet LiveKit call v1`, one LF byte and the payload together with
+the payer’s Ed25519 key. Encode the payload and signature separately as
+unpadded base64url. Use Unix seconds with a lifetime of at most 60 seconds.
+On renewal, refresh only the nonce and timestamps. Preserve the session
+and every agreed term.
+
+HTTP `201` returns `server_url` and `participant_token`. Register callbacks
+before connecting. Expect room `osn-{session_id}` and local identity
+`payer-{session_id}`. Subscribe to telephone audio from `sip-{session_id}`.
+
+## Exchange room packets
+
+Send [reliable, targeted LiveKit data packets](https://docs.livekit.io/transport/data/packets/)
+on `opensettlenet.billing.v1`. Use UTF-8 JSON up to 15 KiB. Check the
+actual sender on the current connection against `billing-{session_id}`.
+Validate the topic, direction, session and state. Reject duplicate or
+unknown fields.
+
+| Packet | Action |
+| --- | --- |
+| `ready` | Echo the received `ready_id` to the billing peer once audio and handlers are ready. |
+| `dialing`, `answered` | Wait for answer and bind the returned `call_id` to the session. |
+| `invoice` | Check the nested session, trusted rates, sequence, invoice ID, deadline and remaining budget. |
+| `receipt` | Save the reservation and signed transfer before broadcast. Return its original proof. |
+| `payment_confirmed` | Match the invoice, sequence and signature. Record the absolute `paid_deadline` once. |
+| `error`, `end` | Stop on a terminal error or end. Keep unresolved reservations. |
+
+After reconnect, repeat readiness. Expect call status, the last applied
+confirmation and any outstanding invoice. A duplicate confirmation grants
+no extra credit. Wait for confirmation before paying the next installment.
+
+## Stream speech
+
+Use a separate STT authorization on **each** gRPC request. Sign the prefix
+`OpenSettleNet STT v1`, one LF and the compact, sorted payload. Include
+the immutable `terms`, `action`, Unix-second `issued_at`, fresh `nonce` and
+`body_sha256`. Hash the literal unary request bytes or the empty byte
+string for the stream. Send `authorization: Bearer <payload>.<signature>`
+with the same unpadded encoding. Re-sign every retry.
+
+| Method | Action and payload |
+| --- | --- |
+| `/nvidia.riva.asr.RivaSpeechRecognition/StreamingRecognize` | `stream` sends the Riva configuration, then paced mono PCM16 at 16 kHz. Read initial JSON status from `osn-stt-bin`. |
+| `/osn.stt.v1.Billing/Sync` | `sync` sends `{}` to poll or a JSON object with `sequence` and the signed `transaction` in lowercase hex. Poll even during silence. |
+| `/osn.stt.v1.Billing/End` | `end` sends `{}` to close the session permanently. |
+
+Voice uses a plain SOL transfer. STT adds the memo `osn:stt:v1:<invoice_id>`
+after the transfer. Reuse only the original proof if acknowledgement is
+lost. Compare the applied sequence and signature against the journal
+before treating the invoice as paid.
+
+## Handle errors
+
+| Response | Client action |
+| --- | --- |
+| HTTP `400` or `413` | Check the request body, query and allowed fields. |
+| HTTP `401` or gRPC `UNAUTHENTICATED` | Check signing, clock and nonce freshness. |
+| HTTP `403` or `409` | Verify trusted terms and the original session before retrying. |
+| gRPC `PERMISSION_DENIED` or `INVALID_ARGUMENT` | Check session state or proof validity. Preserve the journal. |
+| HTTP `429` or `503`, gRPC `RESOURCE_EXHAUSTED` or `UNAVAILABLE` | Back off within the existing deadline. Keep retries bounded. |
+
+If delivery remains uncertain, [reconcile the original session](/docs/recovery).

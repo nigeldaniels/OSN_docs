@@ -23,7 +23,7 @@ export function DocsHeader({ tree }: DocsHeaderProps) {
     <>
       <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between gap-4">
+          <div className="flex h-16 items-center justify-between gap-1 sm:gap-4">
             {/* Left: Hamburger + Logo */}
             <div className="flex items-center gap-2">
               {/* Mobile menu button */}
@@ -39,22 +39,22 @@ export function DocsHeader({ tree }: DocsHeaderProps) {
               </button>
 
               {/* Logo */}
-              <Link href="/" className="flex items-center gap-2">
+              <Link href="/" className="flex items-center gap-1.5 sm:gap-2">
                 {siteConfig.logo.src && (
                   <Image
                     src={siteConfig.logo.src}
-                    alt={siteConfig.logo.alt}
+                    alt=""
                     width={siteConfig.logo.width}
                     height={siteConfig.logo.height}
-                    className="dark:invert"
+                    className="size-7 sm:size-9 dark:invert"
                   />
                 )}
-                <span className="font-semibold text-lg hidden sm:inline">{siteConfig.name}</span>
+                <span className="font-semibold text-sm sm:text-lg">{siteConfig.name}</span>
               </Link>
             </div>
 
             {/* Center: Search */}
-            <div className="flex-1 flex justify-center px-2 sm:px-4">
+            <div className="min-w-0 flex-1 flex justify-end sm:justify-center sm:px-4">
               <SearchTrigger />
             </div>
 
@@ -65,7 +65,7 @@ export function DocsHeader({ tree }: DocsHeaderProps) {
                   href={siteConfig.links.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 text-muted-foreground hover:text-foreground transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                  className="p-2 text-muted-foreground hover:text-foreground transition-colors min-w-[44px] min-h-[44px] hidden sm:flex items-center justify-center"
                   aria-label="GitHub"
                 >
                   <svg aria-hidden="true" className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">

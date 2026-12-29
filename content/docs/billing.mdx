@@ -1,0 +1,84 @@
+---
+title: Spending limits
+description: Calculate the two devnet budgets and tell a reserved payment from one the provider has applied.
+---
+
+## Calculate a cap
+
+The Python plugin uses integer lamports. One SOL equals 1,000,000,000
+lamports. These are the built-in devnet terms for plugin version 0.2.0.
+Check your provider’s trusted settings before authorizing a session.
+
+| Service | Example setting | Default charge |
+| --- | --- | --- |
+| Voice | `OSN_MAX_LAMPORTS` | 1,000 on answer plus 1,000,000 per 55-second installment |
+| STT | `OSN_STT_MAX_LAMPORTS` | 100,000 per started minute of connected transcription |
+
+An unanswered call costs zero. The first voice invoice combines the answer
+fee and the first installment. Later invoices charge only the installment.
+STT starts its own clock with the first eligible stream. It bills connected
+silence and can produce text while the first payment is still pending.
+
+For a 30-second conversation, the voice limit is **1,001,000** and the STT
+limit is **100,000**. If both services run for 60 seconds, allow two voice
+installments and one STT minute. At 61 seconds, allow a second STT payment too.
+
+## OSNDEMO call rates
+
+[Claim 10 OSNDEMO](/docs/quickstart#get-free-osndemo-credits) for up to
+**2,000 minutes** across eligible calls. These Devnet test credits have
+no cash value. Spending them requires a client and carrier that both
+support OSNDEMO. The Pipecat plugin and its default gateway currently
+use the SOL rates above.
+
+- Only eligible U.S. Zone 1 numbers qualify. Call someone who has agreed to participate.
+- Each started minute after answer costs **0.005 OSNDEMO** with no setup fee.
+  A 90-second call uses 0.010 OSNDEMO.
+- Each wallet can make one demo call at a time, up to six hours per call.
+
+## Estimate from the installed plugin
+
+This calculation reads the local defaults without opening a wallet or
+connecting to a service. Supply durations in whole seconds. Round up any
+partial second before calling the function.
+
+```python
+from math import ceil
+
+from pipecat_opensettlenet import OPENSETTLENET, STTProvider
+
+
+def limits(voice_seconds, stt_seconds):
+    if min(voice_seconds, stt_seconds) < 0:
+        raise ValueError("Durations must be nonnegative")
+    installments = ceil(voice_seconds / OPENSETTLENET.interval)
+    minutes = ceil(stt_seconds / 60)
+    return (
+        OPENSETTLENET.total(installments),
+        STTProvider().lamports_per_minute * minutes,
+    )
+
+
+assert limits(0, 30) == (0, 100_000)
+assert limits(30, 30) == (1_001_000, 100_000)
+assert limits(61, 61) == (2_001_000, 200_000)
+```
+
+Zero means the service is unused. Each enabled service requires at least
+one installment. Leave room for network fees outside the caps. The caps
+also exclude any AI provider charges. A cap bounds transfers for one
+session. It does not guarantee that the call or stream lasts that long.
+
+## Interpret a payment
+
+1. **Reserved.** The client saves the signed transaction before broadcasting.
+   The amount counts toward the cap even if the network response gets lost.
+2. **Finalized.** Solana has finalized the transfer. The provider may still
+   be applying the credit.
+3. **Applied.** The provider confirms the new voice cutoff or acknowledges
+   the STT payment. Only then does the client advance `paid_sequence`.
+
+For example, if `reserved_lamports` is 2,001,000 and `applied_lamports`
+is 1,001,000 on a voice call, the second installment is still uncertain.
+Preserve the journal and [check the original receipt](/docs/recovery).
+Never sign a replacement transfer to resolve a missing acknowledgement.

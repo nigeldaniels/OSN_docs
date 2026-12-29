@@ -32,16 +32,17 @@ export function SearchTrigger() {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
+        aria-label="Search documentation"
         className={cn(
-          'flex items-center gap-3 px-4 py-2.5 rounded-lg w-full max-w-md',
+          'flex items-center justify-center size-11 rounded-lg sm:h-auto sm:w-full sm:max-w-md sm:gap-3 sm:px-4 sm:py-2.5',
           'bg-muted/50 border border-border/50',
           'text-sm text-muted-foreground hover:text-foreground hover:bg-muted hover:border-border',
           'transition-all'
         )}
       >
         <SearchIcon className="w-4 h-4 shrink-0" />
-        <span className="flex-1 text-left">Search documentation...</span>
-        <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded bg-background/80 text-xs font-mono text-muted-foreground/60 border border-border/40">
+        <span className="hidden sm:block flex-1 truncate text-left">Search documentation...</span>
+        <kbd className="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded bg-background/80 text-xs font-mono text-muted-foreground/60 border border-border/40">
           <span>⌘</span>K
         </kbd>
       </button>
@@ -179,7 +180,7 @@ function SearchDialog({ onClose }: SearchDialogProps) {
               placeholder="Search..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="flex-1 py-4 bg-transparent text-foreground placeholder:text-muted-foreground text-base border-none outline-none focus:outline-none focus:ring-0 focus:border-none"
+              className="min-w-0 flex-1 py-4 bg-transparent text-foreground placeholder:text-muted-foreground text-base border-none outline-none focus:outline-none focus:ring-0 focus:border-none"
               style={{ outline: 'none', boxShadow: 'none' }}
               autoFocus
             />
@@ -215,7 +216,7 @@ function SearchDialog({ onClose }: SearchDialogProps) {
                         role="option"
                         aria-selected={selectedIndex === index}
                         className={cn(
-                          'w-full px-4 py-3 text-left transition-colors',
+                          'w-full px-4 py-3 text-left [overflow-wrap:anywhere] transition-colors',
                           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]',
                           selectedIndex === index
                             ? 'bg-gray-100 dark:bg-gray-800'
@@ -244,7 +245,7 @@ function SearchDialog({ onClose }: SearchDialogProps) {
 
           {/* Footer with keyboard hints */}
           {results.length > 0 && (
-            <div className="flex items-center gap-4 px-4 py-2 border-t border-border bg-muted/30 text-xs text-muted-foreground">
+            <div className="hidden sm:flex items-center gap-4 px-4 py-2 border-t border-border bg-muted/30 text-xs text-muted-foreground">
               <span className="flex items-center gap-1">
                 <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono">↑</kbd>
                 <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono">↓</kbd>

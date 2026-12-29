@@ -1,0 +1,80 @@
+---
+title: Recovery and troubleshooting
+description: Check the last known state before you resume a call, reconcile a transcript or authorize a new session.
+---
+
+## Check both outcomes
+
+Keep the original wallet, provider settings, limits, destination, session
+IDs and SQLite journal together. Preserve any adjacent `-wal` and `-shm`
+files. If the journal is missing or damaged, stop and contact the provider.
+Creating a new session can authorize another payment.
+
+| Field | How to use it |
+| --- | --- |
+| `reason` | Determine why the service stopped. A settled call can still have ended without an answer. |
+| `paid_sequence` | Last installment the provider applied. Zero means no confirmed credit. |
+| `pending_sequence` | A non-null value identifies an unresolved reservation. |
+| `settled` | Check on the final status for each service. A false result needs investigation. |
+| `paid_deadline` | Voice cutoff in Unix seconds. |
+| `deadline_ms` | Transcription cutoff in Unix milliseconds. |
+
+## Inspect a voice payment
+
+After the call, run this read-only diagnostic from the plugin checkout
+with the original wallet and journal. The diagnostic uses the
+[Quickstart defaults](/docs/quickstart#set-up-a-devnet-wallet). If your
+call used other paths, set `OSN_WALLET` and `OSN_JOURNAL` to those paths
+first. Supply the **voice** ID. It checks the saved transaction against the configured Solana RPC.
+
+```bash
+read -r -p "Voice session ID: " VOICE_ID
+uv run --locked --extra stt python -I tests/reconcile.py \
+  --session "${VOICE_ID:?enter the saved voice ID}"
+```
+
+- **Finalized and applied** means the journal records credit for each checked transfer.
+- **Finalized with applied deadline zero** needs carrier review.
+- **Unknown** can mean the RPC is unavailable or history is incomplete.
+- **No matching payment history** can mean the call never reached its first invoice.
+  Check the ID, wallet and journal path before drawing a conclusion.
+
+For an interrupted call that the carrier still has open, pass the saved ID
+as `resume` to `OSNTransport` and use the exact original number and terms.
+The examples read `OSN_RESUME`. Set it only for that invocation. Time
+continues during the gap. A normal hangup closes the session.
+
+## Reconcile transcription
+
+Stop the previous owner first. Use the original **STT** ID, wallet, journal,
+cap and `STTProvider` settings. This operation requests a permanent end to
+that STT session. It can submit a missing receipt for an already finalized
+payment. It never resumes audio or broadcasts a new transfer.
+
+```python
+from pipecat_opensettlenet import OSNSTTService
+
+
+async def reconcile_stt(session_id, wallet, journal, cap, provider):
+    service = OSNSTTService(
+        wallet=wallet, journal=journal, max_lamports=cap, provider=provider,
+    )
+    return await service.recover(session_id)
+```
+
+Check the returned status promptly. If a payment remains unresolved, share
+only the session ID and sequence privately with the provider. Keep the wallet,
+journal, phone number, signed requests and transcripts private.
+
+## Diagnose common failures
+
+| Symptom | Next check |
+| --- | --- |
+| The plugin requests `[stt]` | Run `uv sync --locked --extra stt` and keep `--extra stt` on your `uv run` commands. |
+| The tone works but the agent cannot find a wallet | Set `OSN_WALLET` explicitly in the agent’s shell. |
+| Connected but no ring | Start both Pipecat endpoints before awaiting answer. Confirm the destination is supported. |
+| No transcript | Verify the input format and pacing. For a phone source, check for a confirmed answer and incoming audio. |
+| `Hangup delivery unconfirmed` | The client could not confirm sending the end packet. Check the final voice state and pending sequence before redialing. |
+| `source_ended` | An attached phone source stopped. Check the voice reason and STT settlement separately. |
+| Journal locked | Stop the competing process. Share `phone.journal` inside one agent and keep separate files across processes. |
+| Authorization rejected | Check the clock, exact terms and TLS trust. See the [protocol guide](/docs/protocol) for status codes. |

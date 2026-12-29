@@ -7,32 +7,32 @@
 
 export const siteConfig = {
   // Site metadata
-  name: 'svog',
-  description: 'Documentation for SVOG opensettlnet ',
-  url: 'http://opensettlnet.svog.net ',
+  name: 'OpenSettleNet',
+  description: 'Developer guides for outbound phone calls and streaming speech-to-text with OpenSettleNet.',
+  url: 'http://opensettlenet.svog.net',
 
   // Logo configuration
   logo: {
-    src: '/logo.svg',
-    alt: 'Unmint',
-    width: 40,
-    height: 40,
+    src: '/osn.svg',
+    alt: 'OpenSettleNet',
+    width: 36,
+    height: 36,
   },
 
   // Navigation links
   links: {
-    github: 'https://github.com/your-org/your-repo',
-    discord: 'https://discord.gg/your-invite',
-    twitter: 'https://twitter.com/yourhandle',
-    support: 'mailto:support@example.com',
+    github: 'https://github.com/OpenSettleNet',
+    discord: '',
+    twitter: '',
+    support: '',
   },
 
   // Footer configuration
   footer: {
-    copyright: '© 2025 Your Company. All rights reserved.',
+    copyright: 'OpenSettleNet developer documentation',
     links: [
-      { label: 'Website', href: 'https://example.com' },
-      { label: 'GitHub', href: 'https://github.com/your-org' },
+      { label: 'Quickstart', href: '/docs/quickstart' },
+      { label: 'Protocol', href: '/docs/protocol' },
     ],
   },
 }
@@ -73,8 +73,6 @@ export const themeConfig = {
     // Text colors
     titleColor: '#0f172a',
     sectionColor: '#0891b2',
-    // Logo URL (absolute URL required for OG images)
-    logoUrl: 'https://example.com/logo.png',
   },
 }
 

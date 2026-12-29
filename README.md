@@ -1,6 +1,6 @@
 # svog
 
-Documentation for SVOG opensettlnet 
+Documentation for SVOG OpenSettleNet
 
 ## Getting Started
 

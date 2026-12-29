@@ -1,13 +1,17 @@
 {
-  "title": "Documentation",
+  "title": "OpenSettleNet",
   "pages": [
+    "---Get started---",
     "index",
     "quickstart",
-    "---Getting Started---",
-    "components",
-    "theming",
-    "---Guides---",
-    "deployment",
-    "customization"
+    "solana-cli",
+    "---Pipecat guides---",
+    "voice",
+    "speech-to-text",
+    "phone-agent",
+    "---Reference---",
+    "billing",
+    "recovery",
+    "protocol"
   ]
 }
