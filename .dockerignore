@@ -1,0 +1,20 @@
+# Include only the inputs needed for the tests and production site.
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!*.config.ts
+!*.config.mjs
+!app/
+!app/**
+!lib/
+!lib/**
+!content/
+!content/**
+!public/
+!public/**
+!__tests__/
+!__tests__/**
+**/.env*
+**/*.pem
+**/*.key

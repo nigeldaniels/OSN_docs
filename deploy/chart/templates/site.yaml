@@ -1,0 +1,84 @@
+{{- if not (regexMatch "^ghcr[.]io/nigeldaniels/osn-docs@sha256:[0-9a-f]{64}$" .Values.image) }}
+{{- fail "image must pin ghcr.io/nigeldaniels/osn-docs by SHA-256 digest" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: osn-docs
+spec:
+  replicas: {{ .Values.replicas }}
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels: {app: osn-docs}
+  template:
+    metadata:
+      labels: {app: osn-docs}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- with .Values.imagePullSecret }}
+      imagePullSecrets:
+        - name: {{ . | quote }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: site
+          image: {{ .Values.image | quote }}
+          ports:
+            - {name: http, containerPort: 3000}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          resources: {{ .Values.resources | toYaml | nindent 12 }}
+          readinessProbe:
+            httpGet: {path: /docs, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /docs, port: http}
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            timeoutSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: osn-docs
+spec:
+  type: ClusterIP
+  selector: {app: osn-docs}
+  ports:
+    - {name: http, port: 80, targetPort: http}
+---
+# Search, content, assets and previews are local. The server never needs to
+# connect to the carrier, the Kubernetes API or outbound internet services.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: osn-docs
+spec:
+  podSelector:
+    matchLabels: {app: osn-docs}
+  policyTypes: [Egress]
+  egress: []
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: osn-docs
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.name | quote }}
+      namespace: {{ .Values.gateway.namespace | quote }}
+      sectionName: {{ .Values.gateway.listener | quote }}
+  hostnames: [{{ .Values.host | quote }}]
+  rules:
+    - backendRefs: [{name: osn-docs, port: 80}]

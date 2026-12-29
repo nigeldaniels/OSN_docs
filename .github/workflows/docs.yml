@@ -1,0 +1,71 @@
+name: OpenSettleNet docs
+
+on:
+  push:
+    branches: [unmint]
+    paths:
+      - 'app/**'
+      - 'content/**'
+      - 'lib/**'
+      - 'public/**'
+      - '__tests__/**'
+      - 'deploy/**'
+      - '*.config.*'
+      - 'tsconfig.json'
+      - 'package*.json'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - '.github/workflows/docs.yml'
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: osn-docs-unmint
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    if: github.repository == 'nigeldaniels/OSN_docs'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: docs-publish
+    env:
+      DOCS_IMAGE: ghcr.io/nigeldaniels/osn-docs:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify Helm and Argo CD resources offline
+        run: |
+          python3 -m venv "$RUNNER_TEMP/checks"
+          "$RUNNER_TEMP/checks/bin/pip" install --only-binary=:all: PyYAML==6.0.3
+          "$RUNNER_TEMP/checks/bin/python" -B -m unittest discover -s deploy
+
+      - name: Test and build the site once
+        run: |
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag "$DOCS_IMAGE" .
+          bash deploy/smoke.sh
+
+      # Keep the first run build-only until a reviewer is configured on docs-publish.
+      - name: Publish the tested image and record the immutable release
+        if: vars.DOCS_PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          docker push "$DOCS_IMAGE"
+          digest=$(docker buildx imagetools inspect "$DOCS_IMAGE" --format '{{json .Manifest}}' | jq -er .digest)
+          export DOCS_REVISION="$GITHUB_SHA" DOCS_DIGEST="$digest"
+          bash deploy/render-release.sh >/dev/null
+          {
+            echo '### Ready for manual Argo CD sync'
+            echo '~~~bash'
+            echo "export DOCS_REVISION=$DOCS_REVISION"
+            echo "export DOCS_DIGEST=$DOCS_DIGEST"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"

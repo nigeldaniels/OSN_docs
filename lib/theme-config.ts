@@ -9,14 +9,14 @@ export const siteConfig = {
   // Site metadata
   name: 'OpenSettleNet',
   description: 'Developer guides for outbound phone calls and streaming speech-to-text with OpenSettleNet.',
-  url: 'http://opensettlenet.svog.net',
+  url: 'https://docs.opensettlenet.svog.net',
 
   // Logo configuration
   logo: {
-    src: '/osn.svg',
+    src: '/opensettlenet.png',
     alt: 'OpenSettleNet',
-    width: 36,
-    height: 36,
+    width: 40,
+    height: 40,
   },
 
   // Navigation links

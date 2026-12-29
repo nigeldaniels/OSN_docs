@@ -46,7 +46,8 @@ export function DocsHeader({ tree }: DocsHeaderProps) {
                     alt=""
                     width={siteConfig.logo.width}
                     height={siteConfig.logo.height}
-                    className="size-7 sm:size-9 dark:invert"
+                    unoptimized
+                    className="size-8 sm:size-10"
                   />
                 )}
                 <span className="font-semibold text-sm sm:text-lg">{siteConfig.name}</span>

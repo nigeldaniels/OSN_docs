@@ -65,35 +65,3 @@ private key. Use this wallet only for testing.
 You can claim once every seven days per wallet. The faucet also limits
 claims to one per IP address and five total per UTC day. If you hit a
 daily limit, try again after midnight UTC.
-
-## Check your balance for a free Pipecat call
-
-The [30-second test call](/docs/voice#make-a-test-call) needs **0.001001
-Devnet SOL** plus transaction fees. It leaves your OSNDEMO balance unchanged.
-
-You can check the grant with **View transaction** on the faucet page.
-For an optional balance check in your terminal,
-[install the Solana CLI tools for macOS or Linux](/docs/solana-cli)
-and replace `PUBLIC_ADDRESS` with the address the helper printed.
-
-```bash
-solana balance PUBLIC_ADDRESS --url devnet
-```
-
-If you need more SOL or the OpenSettleNet faucet has reached its daily
-limit, choose **Devnet** at the [Solana faucet](https://faucet.solana.com/)
-and use the same public address. This faucet supplies only Devnet SOL.
-You don’t need to buy SOL.
-
-## Choose a live test
-
-<Warning title="Devnet can still ring a real phone">
-  Only call a number you have permission to use. Obtain consent before
-  streaming anyone’s audio or sending their words to another provider.
-</Warning>
-
-- [Place a free test call](/docs/voice#make-a-test-call) to check audio without an AI provider.
-- [Transcribe audio](/docs/speech-to-text) without dialing.
-- [Build a phone agent](/docs/phone-agent) if you also have an OpenAI API key.
-
-Review the [devnet rates and limits](/docs/billing) before you start.

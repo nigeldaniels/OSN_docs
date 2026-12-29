@@ -1,12 +1,14 @@
-# svog
+# OpenSettleNet documentation
 
-Documentation for SVOG OpenSettleNet
+[Build, release and roll back the docs](deploy/README.md) · [Documentation site](https://docs.opensettlenet.svog.net/docs)
+
+The Unmint site lives on the `unmint` branch. Use Node.js 24 for local development.
 
 ## Getting Started
 
 ```bash
 # Install dependencies
-npm install
+npm ci
 
 # Start development server
 npm run dev
@@ -27,7 +29,7 @@ Your docs will be available at [http://localhost:3000](http://localhost:3000)
 
 ## Writing Documentation
 
-Add MDX files to `content/docs/` to create new pages. The sidebar navigation is automatically generated based on your file structure.
+Add MDX files to `content/docs/` and list each page once in `content/docs/meta.json` to set the sidebar order. Run `npm test -- --run` before pushing.
 
 ## Built with Unmint
 

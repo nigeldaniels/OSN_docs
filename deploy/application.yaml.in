@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: osn-docs
+  namespace: argocd
+spec:
+  project: osn-docs
+  source:
+    repoURL: https://github.com/nigeldaniels/OSN_docs.git
+    targetRevision: "${DOCS_REVISION}"
+    path: deploy/chart
+    helm:
+      valuesObject:
+        image: "ghcr.io/nigeldaniels/osn-docs@${DOCS_DIGEST}"
+        imagePullSecret: "${DOCS_PULL_SECRET}"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: osn-docs
+  # Operators review and sync this app separately from the carrier.
+  syncPolicy:
+    syncOptions: [FailOnSharedResource=true]

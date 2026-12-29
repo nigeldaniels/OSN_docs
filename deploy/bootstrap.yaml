@@ -1,0 +1,24 @@
+# Apply once as the cluster operator. The docs application cannot manage Argo
+# itself, change the shared gateway or create resources outside this namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: osn-docs
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: osn-docs
+  namespace: argocd
+spec:
+  sourceRepos: ["https://github.com/nigeldaniels/OSN_docs.git"]
+  destinations:
+    - {server: "https://kubernetes.default.svc", namespace: osn-docs}
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - {group: "", kind: Service}
+    - {group: apps, kind: Deployment}
+    - {group: networking.k8s.io, kind: NetworkPolicy}
+    - {group: gateway.networking.k8s.io, kind: HTTPRoute}

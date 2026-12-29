@@ -11,7 +11,7 @@ describe('theme-config', () => {
 
     it('builds the Open Graph image URL on the documentation host', () => {
       const imageUrl = new URL(`${siteConfig.url}/api/og`)
-      expect(imageUrl.hostname).toBe('opensettlenet.svog.net')
+      expect(imageUrl.origin).toBe('https://docs.opensettlenet.svog.net')
       expect(imageUrl.pathname).toBe('/api/og')
     })
 
