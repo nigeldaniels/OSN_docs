@@ -2,11 +2,6 @@
 image: ""
 imagePullSecret: ""
 replicas: 2
-host: docs.opensettlenet.svog.net
-gateway:
-  name: carrier-public
-  namespace: carrier
-  listener: docs
 resources:
   requests: {cpu: 25m, memory: 96Mi}
   limits: {cpu: 500m, memory: 256Mi}

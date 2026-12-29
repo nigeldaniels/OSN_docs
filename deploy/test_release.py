@@ -12,7 +12,7 @@ PINS = {"DOCS_REVISION": "a" * 40, "DOCS_DIGEST": "sha256:" + "b" * 64}
 
 
 class ReleaseTests(unittest.TestCase):
-    def test_chart_matches_project_and_shared_gateway(self):
+    def test_chart_matches_project_and_private_service(self):
         namespace, project = yaml.safe_load_all((ROOT / "bootstrap.yaml").read_text())
         application = release(DOCS_PULL_SECRET="docs-registry")["spec"]
         self.assertNotIn("automated", application["syncPolicy"])
@@ -25,15 +25,13 @@ class ReleaseTests(unittest.TestCase):
         values = source["helm"]["valuesObject"]
         self.assertEqual(values["image"], "ghcr.io/nigeldaniels/osn-docs@" + PINS["DOCS_DIGEST"])
         resources = render(source["path"], values)
-        self.assertEqual(set(resources), {"Deployment", "Service", "HTTPRoute", "NetworkPolicy"})
-        route = resources["HTTPRoute"]["spec"]
-        self.assertEqual(route["parentRefs"], [
-            {"name": "carrier-public", "namespace": "carrier", "sectionName": "docs"}])
-        self.assertEqual(route["hostnames"], ["docs.opensettlenet.svog.net"])
+        self.assertEqual(set(resources), {"Deployment", "Service", "NetworkPolicy"})
+        allowed = project["spec"]["namespaceResourceWhitelist"]
+        self.assertEqual({resource["kind"] for resource in allowed}, set(resources))
         service = resources["Service"]
+        self.assertEqual(service["metadata"]["name"], "osn-docs")
         self.assertEqual(service["spec"]["type"], "ClusterIP")
-        self.assertEqual(route["rules"][0]["backendRefs"], [
-            {"name": service["metadata"]["name"], "port": service["spec"]["ports"][0]["port"]}])
+        self.assertEqual(service["spec"]["ports"][0]["port"], 80)
         deployment = resources["Deployment"]["spec"]
         self.assertEqual(deployment["replicas"], 2)
         self.assertEqual(deployment["strategy"]["rollingUpdate"]["maxUnavailable"], 0)

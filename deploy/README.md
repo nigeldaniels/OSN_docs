@@ -45,11 +45,11 @@ separately. Retain the running and previous digests for rollback.
 
 ## Prepare the cluster once
 
-Ask the cluster operator to enable the shared gateway's `docs` listener and
-dedicated certificate in the carrier release. The listener accepts only
-HTTPRoutes from `osn-docs`. The operator guide is
-`deploy/kubernetes/DOCS.md` in the carrier repository. Wait for TLS readiness.
-The chart creates no load balancer, DNS records or persistent volumes.
+The docs run behind the existing faucet network load balancer. HAProxy
+checks the TLS and HTTP hostnames and routes docs requests to
+`osn-docs.osn-docs.svc.cluster.local:80`. The site has its own certificate.
+The operator guide is `deploy/kubernetes/DOCS.md` in the carrier repository.
+The docs chart creates only a Deployment, private Service and egress policy.
 
 Confirm the intended context and Argo CD connection before applying the
 namespace and restricted project. Use the same shell for the rest of this guide.
@@ -104,11 +104,11 @@ unexpected. After approving the sync, run
 argocd app sync osn-docs --revision "${DOCS_REVISION:?}" &&
   argocd app wait osn-docs --sync --health --timeout 300 &&
   kubectl --context "${DOCS_CONTEXT:?}" -n osn-docs rollout status deployment/osn-docs --timeout=300s
-kubectl --context "$DOCS_CONTEXT" -n osn-docs get httproute osn-docs -o yaml
+kubectl --context "$DOCS_CONTEXT" -n osn-docs get endpointslice -l kubernetes.io/service-name=osn-docs
 ```
 
-Check that the route is accepted and all references resolve. On first setup,
-complete the operator's pre-DNS HTTPS check before pointing DNS to the gateway.
+Check for two ready endpoints. On first setup,
+complete the operator's pre-DNS HTTPS check before pointing DNS to the faucet address.
 After propagation, verify the site, search and exports.
 
 ```bash

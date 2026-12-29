@@ -69,16 +69,3 @@ spec:
     matchLabels: {app: osn-docs}
   policyTypes: [Egress]
   egress: []
----
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: osn-docs
-spec:
-  parentRefs:
-    - name: {{ .Values.gateway.name | quote }}
-      namespace: {{ .Values.gateway.namespace | quote }}
-      sectionName: {{ .Values.gateway.listener | quote }}
-  hostnames: [{{ .Values.host | quote }}]
-  rules:
-    - backendRefs: [{name: osn-docs, port: 80}]

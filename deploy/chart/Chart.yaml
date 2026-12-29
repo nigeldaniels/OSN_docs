@@ -1,5 +1,5 @@
 apiVersion: v2
 name: osn-docs
 version: 0.1.0
-description: OpenSettleNet documentation behind the shared HTTPS gateway
+description: OpenSettleNet documentation served through the shared faucet address
 type: application
