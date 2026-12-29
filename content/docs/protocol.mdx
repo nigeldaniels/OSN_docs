@@ -37,8 +37,11 @@ X-OSN-Authorization: <payload>.<signature>
 The payload includes `version`, `session_id`, `destination`, `payer`,
 `recipient`, `gateway_origin`, `domain`, `currency`, `network`,
 `initial_units`, `amount_units`, `interval`, `max_units`, `nonce`,
-`issued_at` and `expires_at`. Use version `1`, currency `sol` and network
-`devnet`. Encode lamport amounts as positive decimal strings. Generate
+`issued_at` and `expires_at`. Use version `1` and network `devnet`.
+For OSNDEMO, sign currency `spl`, the configured `mint`, `decimals` of
+`3`, `initial_units` of `"0"`, `amount_units` of `"5"` and an interval
+of 60 seconds. For currency `sol`, omit `mint` and `decimals` and encode
+lamport amounts as positive decimal strings. Generate
 independent random 16-byte IDs and nonces as 32 lowercase hex characters.
 
 Serialize compact, key-sorted UTF-8 JSON. Sign the prefix
@@ -88,7 +91,11 @@ with the same unpadded encoding. Re-sign every retry.
 | `/osn.stt.v1.Billing/Sync` | `sync` sends `{}` to poll or a JSON object with `sequence` and the signed `transaction` in lowercase hex. Poll even during silence. |
 | `/osn.stt.v1.Billing/End` | `end` sends `{}` to close the session permanently. |
 
-Voice uses a plain SOL transfer. STT adds the memo `osn:stt:v1:<invoice_id>`
+OSNDEMO transcription signs the same mint, currency, precision, price and
+interval as voice, with its own session and limit. It has no setup field.
+OSNDEMO uses an SPL `TransferChecked` between the payer’s and recipient’s
+associated token accounts. SOL uses a native transfer. For either currency,
+STT adds the memo `osn:stt:v1:<invoice_id>`
 after the transfer. Reuse only the original proof if acknowledgement is
 lost. Compare the applied sequence and signature against the journal
 before treating the invoice as paid.

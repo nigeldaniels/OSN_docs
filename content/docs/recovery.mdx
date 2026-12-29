@@ -41,7 +41,8 @@ uv run --locked --extra stt python -I tests/reconcile.py \
 
 For an interrupted call that the carrier still has open, pass the saved ID
 as `resume` to `OSNTransport` and use the exact original number and terms.
-The examples read `OSN_RESUME`. Set it only for that invocation. Time
+The examples read `OSN_RESUME`. Keep the original `ONDEMO` setting in
+`example.env` and set `OSN_RESUME` only for that invocation. Time
 continues during the gap. A normal hangup closes the session.
 
 ## Reconcile transcription
@@ -52,15 +53,20 @@ that STT session. It can submit a missing receipt for an already finalized
 payment. It never resumes audio or broadcasts a new transfer.
 
 ```python
-from pipecat_opensettlenet import OSNSTTService
+from pipecat_opensettlenet import OSNSTTService, STTProvider
+from pipecat_opensettlenet.config import FULL_CALL_DEMO_UNITS
 
 
-async def reconcile_stt(session_id, wallet, journal, cap, provider):
+async def reconcile_demo_stt(session_id, wallet, journal):
     service = OSNSTTService(
-        wallet=wallet, journal=journal, max_lamports=cap, provider=provider,
+        wallet=wallet, journal=journal, max_demo_units=FULL_CALL_DEMO_UNITS,
+        provider=STTProvider(demo=True),
     )
     return await service.recover(session_id)
 ```
+
+This example uses the Quickstart’s OSNDEMO terms. For SOL, pass the
+original provider and `max_lamports` instead of `max_demo_units`.
 
 Check the returned status promptly. If a payment remains unresolved, share
 only the session ID and sequence privately with the provider. Keep the wallet,

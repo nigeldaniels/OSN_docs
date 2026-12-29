@@ -1,6 +1,6 @@
 ---
 title: Quickstart
-description: This guide walks you through using the pipecat-opensettlenet plugin to make inexpensive calls on OpenSettleNet. Calls can cost much less than they do with Twilio or Telnyx.
+description: Make a test call with a Pipecat voice agent and pay for calls and optional transcription with OSNDEMO credits.
 ---
 
 ## Clone the repository
@@ -32,10 +32,9 @@ uv run --locked --extra stt python examples/conversational_agent_stt.py --help
 
 ## Try OpenSettleNet for free
 
-For a limited time, you can use **OSNDEMO tokens** to make
-[eligible calls](/docs/billing#osndemo-call-rates) for free on OpenSettleNet.
-Both Pipecat examples use the free Devnet SOL included with the grant.
-Your OSNDEMO balance stays the same.
+Both examples use **OSNDEMO** for [eligible U.S. calls](/docs/billing#osndemo-call-rates).
+The second example also pays for transcription in OSNDEMO. The faucet
+includes Devnet SOL for network fees. **OpenAI bills separately.**
 
 ## Set up a Devnet wallet
 
@@ -56,20 +55,29 @@ private key. Use this wallet only for testing.
 
 Visit the [OpenSettleNet DEMO faucet](https://faucet.svog.net/) to claim your free OSNDEMO credits.
 
-## Run the voice agents
+## Configure both agents
 
-Return to the `pipecat-opensettlenet` directory. Both examples use the free Devnet SOL
-for OpenSettleNet services. **OpenAI bills separately** for its services.
-
-If you haven’t set `OPENAI_API_KEY`, run this command, paste your
-[OpenAI API key](https://platform.openai.com/api-keys) and press Enter.
-The terminal hides your input.
+In the `pipecat-opensettlenet` directory, create your private settings file.
 
 ```bash
-read -rs OPENAI_API_KEY && export OPENAI_API_KEY
+cp -n .env.example example.env
+chmod 600 example.env
 ```
 
-In the same terminal, run one example at a time. Replace `+12025550123`
+In `example.env`, enter your [OpenAI API key](https://platform.openai.com/api-keys)
+after `OPENAI_API_KEY=` and keep `ONDEMO=true`.
+
+```dotenv
+OPENAI_API_KEY=your_key_here
+ONDEMO=true
+```
+
+Both agents read `example.env` automatically. Git ignores this file.
+Keep your key private and leave the shared `.env.example` template unchanged.
+
+## Run the voice agents
+
+From the same directory, run one example at a time. Replace `+12025550123`
 with your own U.S. phone number, including `+1` and no spaces.
 
 **Answer and say “Hello” first.** Both agents wait for you to speak,
@@ -79,7 +87,8 @@ you’re done. Both examples run for up to one hour and
 
 ### 1. Talk to an OpenAI Realtime agent
 
-OpenSettleNet connects the call. OpenAI Realtime listens to your voice
+OpenSettleNet charges **0.005 OSNDEMO per started minute** after answer.
+OpenAI Realtime listens to your voice
 and replies directly over the phone.
 
 ```bash
@@ -89,7 +98,8 @@ uv run --locked --extra stt python examples/conversational_agent.py \
 
 ### 2. Use OpenSettleNet speech-to-text
 
-OpenSettleNet connects the call and transcribes your speech in real time.
+OpenSettleNet charges **0.005 OSNDEMO per started minute for voice**
+and **0.005 OSNDEMO per started minute for transcription**.
 The agent sends the transcript to OpenAI to generate and speak a reply.
 
 ```bash

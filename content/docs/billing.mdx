@@ -5,15 +5,37 @@ description: Check Devnet rates for calls and transcription and track payments a
 
 ## Calculate a cap
 
-The Python plugin uses integer lamports. One SOL equals 1,000,000,000
-lamports. These are the built-in devnet terms for plugin version 0.2.0.
-Check your provider’s trusted settings before authorizing a session.
-
 The [Quickstart agents](/docs/quickstart#run-the-voice-agents) calculate
 the amounts for a call of up to one hour automatically. Each service
 bills as you use it. Hang up to stop both services.
 
-| Service | Maximum per Quickstart call | Default charge |
+## OSNDEMO call rates
+
+With `ONDEMO=true` in `example.env`, both examples pay for OpenSettleNet
+services in OSNDEMO. Each service rounds up its own started minutes.
+
+| Service | Per started minute | Maximum for one hour |
+| --- | --- | --- |
+| Voice, starting at answer | 0.005 OSNDEMO | 0.300 OSNDEMO |
+| Transcription, second agent only | 0.005 OSNDEMO | 0.300 OSNDEMO |
+
+An unanswered call costs zero. There’s no setup fee. For 90 seconds of
+voice, the first agent spends **0.010 OSNDEMO**. If transcription also
+runs for 90 seconds, the second agent spends **0.020 OSNDEMO** in total.
+Transcription bills connected silence and can return text before the
+first payment settles.
+
+[Get free OSNDEMO credits](/docs/quickstart#get-free-osndemo-credits) for
+eligible U.S. Zone 1 calls. Each wallet can make one demo call at a time.
+Test credits have no cash value. Keep some Devnet SOL for transaction fees.
+If the gateway declines OSNDEMO, the agents stop that service without switching to SOL.
+
+## Devnet SOL rates
+
+Set `ONDEMO=false` to pay for services in Devnet SOL. One SOL equals
+1,000,000,000 lamports.
+
+| Service | Maximum per Quickstart call | SOL charge |
 | --- | --- | --- |
 | Voice | 66,001,000 lamports | 1,000 on answer plus 1,000,000 per 55-second installment |
 | STT (second agent only) | 6,000,000 lamports | 100,000 per started minute of connected transcription |
@@ -26,22 +48,9 @@ silence and can produce text while the first payment is still pending.
 If both services run for 60 seconds, allow two voice
 installments and one STT minute. At 61 seconds, allow a second STT payment too.
 
-## OSNDEMO call rates
-
-[Claim 10 OSNDEMO](/docs/quickstart#get-free-osndemo-credits) for up to
-**2,000 minutes** across eligible calls. These Devnet test credits have
-no cash value. Spending them requires a client and carrier that both
-support OSNDEMO. The Pipecat plugin and its default gateway currently
-use the SOL rates above.
-
-- Only eligible U.S. Zone 1 numbers qualify. Call someone who has agreed to participate.
-- Each started minute after answer costs **0.005 OSNDEMO** with no setup fee.
-  A 90-second call uses 0.010 OSNDEMO.
-- Each wallet can make one demo call at a time, up to six hours per call.
-
 ## Estimate from the installed plugin
 
-This calculation reads the local defaults without opening a wallet or
+This SOL calculation reads the local defaults without opening a wallet or
 connecting to a service. Supply durations in whole seconds. Round up any
 partial second before calling the function.
 
@@ -81,7 +90,9 @@ session. It does not guarantee that the call or stream lasts that long.
 3. **Applied.** The provider confirms the new voice cutoff or acknowledges
    the STT payment. Only then does the client advance `paid_sequence`.
 
-For example, if `reserved_lamports` is 2,001,000 and `applied_lamports`
-is 1,001,000 on a voice call, the second installment is still uncertain.
+In demo mode, `reserved_demo_units` and `applied_demo_units` count
+thousandths of an OSNDEMO. If 10 units are reserved and 5 applied,
+the second payment is still uncertain. In SOL mode, check
+`reserved_lamports` and `applied_lamports` instead.
 Preserve the journal and [check the original receipt](/docs/recovery).
 Never sign a replacement transfer to resolve a missing acknowledgement.
