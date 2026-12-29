@@ -26,7 +26,7 @@ uv sync --locked --extra stt
 Run both examples with `--help` to check your setup without placing a call.
 
 ```bash
-uv run --locked --extra stt python examples/agent.py --help
+uv run --locked --extra stt python examples/conversational_agent.py --help
 uv run --locked --extra stt python examples/conversational_agent_stt.py --help
 ```
 
@@ -34,7 +34,8 @@ uv run --locked --extra stt python examples/conversational_agent_stt.py --help
 
 For a limited time, you can use **OSNDEMO tokens** to make
 [eligible calls](/docs/billing#osndemo-call-rates) for free on OpenSettleNet.
-The Pipecat example uses the free Devnet SOL that comes with your tokens.
+Both Pipecat examples use the free Devnet SOL included with the grant.
+Your OSNDEMO balance stays the same.
 
 ## Set up a Devnet wallet
 
@@ -65,3 +66,46 @@ private key. Use this wallet only for testing.
 You can claim once every seven days per wallet. The faucet also limits
 claims to one per IP address and five total per UTC day. If you hit a
 daily limit, try again after midnight UTC.
+
+## Run the voice agents
+
+Once the faucet shows **Grant confirmed**, return to the
+`pipecat-opensettlenet` directory. Both examples use the free Devnet SOL
+for OpenSettleNet services. **OpenAI bills separately** for its services.
+
+If you haven’t set `OPENAI_API_KEY`, run this command, paste your
+[OpenAI API key](https://platform.openai.com/api-keys) and press Enter.
+The terminal hides your input.
+
+```bash
+read -rs OPENAI_API_KEY && export OPENAI_API_KEY
+```
+
+In the same terminal, run one example at a time. Replace `+12025550123`
+with your own U.S. phone number, including `+1` and no spaces.
+
+**Answer and say “Hello” first.** Both agents wait for you to speak,
+then introduce themselves and ask if you can hear them. Each call ends
+30 seconds after you answer, or sooner if you hang up.
+
+### 1. Talk to an OpenAI Realtime agent
+
+OpenSettleNet connects the call. OpenAI Realtime listens to your voice
+and replies directly over the phone.
+
+```bash
+OSN_SECONDS=30 OSN_MAX_LAMPORTS=1001000 \
+  uv run --locked --extra stt python examples/conversational_agent.py \
+  --phone '+12025550123'
+```
+
+### 2. Use OpenSettleNet speech-to-text
+
+OpenSettleNet connects the call and transcribes your speech in real time.
+The agent sends the transcript to OpenAI to generate and speak a reply.
+
+```bash
+OSN_SECONDS=30 OSN_MAX_LAMPORTS=1001000 OSN_STT_MAX_LAMPORTS=100000 \
+  uv run --locked --extra stt python examples/conversational_agent_stt.py \
+  --phone '+12025550123'
+```
